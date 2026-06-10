@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>世界盃足球小測驗</title>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container{
+      background: rgba(255,255,255,0.1);
+      padding: 30px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    h1{
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .question{
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .btn{
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: 0.3s;
+    }
+
+    .btn:hover{
+      transform: scale(1.03);
+    }
+
+    .answer-btn{
+      background: white;
+      color: black;
+    }
+
+    .next-btn{
+      background: #00c853;
+      color: white;
+      display: none;
+    }
+
+    #result{
+      text-align: center;
+      font-size: 24px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>⚽ 世界盃足球小測驗</h1>
+
+    <div id="quiz">
+      <div class="question" id="question">題目載入中...</div>
+      <div id="answers"></div>
+      <button class="btn next-btn" id="nextBtn">下一題</button>
+    </div>
+
+    <div id="result" style="display:none;"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "上一屆世界盃冠軍是哪個國家？",
+        answers: ["法國", "阿根廷", "巴西", "德國"],
+        correct: 1
+      },
+      {
+        question: "世界盃每幾年舉辦一次？",
+        answers: ["2年", "3年", "4年", "5年"],
+        correct: 2
+      },
+      {
+        question: "足球比賽一隊上場幾人？",
+        answers: ["9人", "10人", "11人", "12人"],
+        correct: 2
+      },
+      {
+        question: "被稱為『足球王國』的是哪個國家？",
+        answers: ["英格蘭", "巴西", "西班牙", "阿根廷"],
+        correct: 1
+      },
+      {
+        question: "世界盃最高榮譽的獎盃叫什麼？",
+        answers: ["冠軍杯", "金球獎", "大力神盃", "世界金盃"],
+        correct: 2
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+
+    function showQuestion() {
+      resetState();
+
+      let q = questions[currentQuestion];
+      questionEl.innerText = `Q${currentQuestion + 1}. ${q.question}`;
+
+      q.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.innerText = answer;
+        button.classList.add("btn", "answer-btn");
+
+        button.addEventListener("click", () => selectAnswer(index));
+
+        answersEl.appendChild(button);
+      });
+    }
+
+    function resetState() {
+      nextBtn.style.display = "none";
+      answersEl.innerHTML = "";
+    }
+
+    function selectAnswer(index) {
+      const correct = questions[currentQuestion].correct;
+
+      const buttons = document.querySelectorAll(".answer-btn");
+
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if(i === correct){
+          btn.style.background = "#00c853";
+          btn.style.color = "white";
+        }
+
+        if(i === index && i !== correct){
+          btn.style.background = "#d50000";
+          btn.style.color = "white";
+        }
+      });
+
+      if(index === correct){
+        score++;
+      }
+
+      nextBtn.style.display = "block";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+
+      if(currentQuestion < questions.length){
+        showQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      document.getElementById("quiz").style.display = "none";
+      resultEl.style.display = "block";
+
+      let comment = "";
+
+      if(score === 5){
+        comment = "⚽ 你根本足球百科！";
+      } else if(score >= 3){
+        comment = "🔥 很懂足球喔！";
+      } else {
+        comment = "😅 還需要再了解一下世界盃！";
+      }
+
+      resultEl.innerHTML = `
+        你答對了 ${score} / 5 題<br><br>
+        ${comment}
+      `;
+    }
+
+    showQuestion();
+  </script>
+
+</body>
+</html>
